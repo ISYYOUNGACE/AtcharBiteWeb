@@ -1,0 +1,78 @@
+-- Create database
+CREATE DATABASE IF NOT EXISTS atcharbite;
+USE atcharbite;
+
+-- Users table
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    password VARCHAR(255),
+    is_admin TINYINT(1) DEFAULT 0,
+    is_google_user TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Products table (for your atchar products)
+CREATE TABLE products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    image_url VARCHAR(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Product sizes and prices table
+CREATE TABLE product_sizes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT,
+    size VARCHAR(10) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+-- Orders table
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT,
+    customer_name VARCHAR(255) NOT NULL,
+    customer_email VARCHAR(255) NOT NULL,
+    customer_phone VARCHAR(20),
+    total_amount DECIMAL(10,2) NOT NULL,
+    status ENUM('pending', 'accepted', 'rejected', 'delivered') DEFAULT 'pending',
+    progress ENUM('ordered', 'confirmed', 'processing', 'delivered') DEFAULT 'ordered',
+    order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Order items table
+CREATE TABLE order_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    product_name VARCHAR(255) NOT NULL,
+    size VARCHAR(10) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    quantity INT NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+);
+
+-- Insert sample atchar products
+INSERT INTO products (name, description, image_url) VALUES 
+('Mild Mango Atchar', 'Our mildest blend with ripe mangoes and traditional spices. Perfect for those who prefer a subtle flavor.', 'atchar.jpg'),
+('Garlic Mango Atchar', 'A flavorful combination of mangoes and garlic with a medium heat level. Great for sandwiches and snacks.', 'atchar.jpg'),
+('Hot Mango Atchar', 'For those who love an extra kick of heat in their atchar. Made with our signature blend of hot peppers.', 'atchar.jpg');
+
+-- Insert product sizes and prices
+INSERT INTO product_sizes (product_id, size, price) VALUES 
+(1, 'small', 8.00),
+(1, 'medium', 25.00),
+(1, 'large', 45.00),
+(2, 'small', 8.00),
+(2, 'medium', 25.00),
+(2, 'large', 45.00),
+(3, 'small', 8.00),
+(3, 'medium', 25.00),
+(3, 'large', 45.00);
